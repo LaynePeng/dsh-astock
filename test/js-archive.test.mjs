@@ -102,3 +102,15 @@ test('astock_archive：status / update / prune 文案', async () => {
 
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('存档：listCodes 按 bar_count 排序并支持 minBars 过滤', () => {
+  const { dir, archive } = tmp();
+  archive.saveBars('600000', BARS, 'raw', 'test');
+  archive.saveBars('600001', BARS.concat([{ ...BARS[2], date: '2026-11-06' }]), 'raw', 'test');
+  const all = archive.listCodes();
+  assert.deepEqual(all.map((r) => r.code), ['600001', '600000']);
+  assert.equal(all[0].bar_count, 4);
+  assert.deepEqual(archive.listCodes({ minBars: 4 }).map((r) => r.code), ['600001']);
+  assert.deepEqual(archive.listCodes({ limit: 1 }).map((r) => r.code), ['600001']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
